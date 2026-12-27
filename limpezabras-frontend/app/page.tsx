@@ -1820,21 +1820,6 @@ export default function Home() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                  Endereço
-                </label>
-                <input
-                  type="text"
-                  value={formularioCadastro.endereco}
-                  onChange={(e) =>
-                    atualizarCampoCadastro("endereco", e.target.value)
-                  }
-                  placeholder="Rua, número, bairro"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-bold text-slate-700">
                   Data de Nascimento
                 </label>
                 <input

@@ -3,7 +3,6 @@ type VoluntarioExportado = {
   nome: string;
   cpf: string | null;
   celular: string;
-  endereco: string;
   dataNascimento: string | null;
   sexo: string;
   comumCongregacao?: string | null;
@@ -15,7 +14,6 @@ const titulos = [
   "Nome",
   "CPF",
   "Celular",
-  "Endereço",
   "Nascimento",
   "Sexo",
   "Comum Congregação",
@@ -49,7 +47,6 @@ function linha(voluntario: VoluntarioExportado) {
     voluntario.nome,
     voluntario.cpf ?? "",
     voluntario.celular ?? "",
-    voluntario.endereco ?? "",
     dataBrasil(voluntario.dataNascimento),
     sexoTexto(voluntario.sexo),
     voluntario.comumCongregacao ?? "",
@@ -111,7 +108,6 @@ export async function gerarExcelVoluntarios(voluntarios: VoluntarioExportado[]) 
       { width: 40 },
       { width: 17 },
       { width: 18 },
-      { width: 30 },
       { width: 13 },
       { width: 12 },
       { width: 28 },
