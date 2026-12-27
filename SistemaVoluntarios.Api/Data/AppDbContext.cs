@@ -36,6 +36,10 @@ public class AppDbContext : DbContext
             .HasColumnName("cpf");
 
         modelBuilder.Entity<Voluntarios>()
+            .Property(v => v.NumeroCadastro)
+            .HasMaxLength(20);
+
+        modelBuilder.Entity<Voluntarios>()
             .Property(v => v.Celular)
             .HasColumnName("celular");
 

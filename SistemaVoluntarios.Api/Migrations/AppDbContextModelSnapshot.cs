@@ -103,7 +103,6 @@ namespace SistemaVoluntarios.Api.Migrations
                         .HasColumnName("comum_congregacao");
 
                     b.Property<string>("Cpf")
-                        .IsRequired()
                         .HasColumnType("varchar(255)")
                         .HasColumnName("cpf");
 
@@ -111,7 +110,7 @@ namespace SistemaVoluntarios.Api.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("criado_em");
 
-                    b.Property<DateTime>("DataNascimento")
+                    b.Property<DateTime?>("DataNascimento")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("data_nascimento");
 
@@ -125,8 +124,9 @@ namespace SistemaVoluntarios.Api.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("nome");
 
-                    b.Property<int>("NumeroCadastro")
-                        .HasColumnType("int");
+                    b.Property<string>("NumeroCadastro")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("Sexo")
                         .IsRequired()

@@ -10,7 +10,7 @@ import { buscarAniversariantes } from "@/lib/api";
 
 type Aniversariante = {
   id: number;
-  numeroCadastro: number;
+  numeroCadastro: string | null;
   nome: string;
   dataNascimento: string;
   dia: number;
@@ -191,7 +191,7 @@ export default function Aniversariantes() {
                       </p>
 
                       <p className="text-[11px] font-medium text-slate-400">
-                        Cadastro #{aniversariante.numeroCadastro}
+                        {aniversariante.numeroCadastro ? `Cadastro #${aniversariante.numeroCadastro}` : "Sem nº de cadastro"}
                       </p>
                     </div>
 

@@ -92,13 +92,13 @@ export async function buscarVoluntario(id: number) {
 }
 
 export async function cadastrarVoluntario(dados: {
-  numeroCadastro: number;
+  numeroCadastro: string | null;
   nome: string;
-  cpf: string;
+  cpf: string | null;
   celular: string;
   endereco: string;
   comumCongregacao?: string;
-  dataNascimento: string;
+  dataNascimento: string | null;
   sexo: string;
 }) {
   const resposta = await requisicao(
@@ -130,13 +130,13 @@ export async function cadastrarVoluntario(dados: {
 export async function atualizarVoluntario(
   id: number,
   dados: {
-    numeroCadastro: number;
+    numeroCadastro: string | null;
     nome: string;
-    cpf: string;
+    cpf: string | null;
     celular: string;
     endereco: string;
     comumCongregacao?: string;
-    dataNascimento: string;
+    dataNascimento: string | null;
     sexo: string;
   }
 ) {

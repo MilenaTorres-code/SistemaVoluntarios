@@ -22,23 +22,16 @@ public class VoluntariosController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Criar(CriarVoluntarioDto dto)
     {
-        if (dto.NumeroCadastro <= 0)
-        {
-            return BadRequest("O número de cadastro deve ser informado.");
-        }
-
         if (string.IsNullOrWhiteSpace(dto.Nome))
         {
             return BadRequest("O nome do voluntário é obrigatório.");
         }
 
-        if (string.IsNullOrWhiteSpace(dto.Cpf))
-        {
-            return BadRequest("O CPF do voluntário é obrigatório.");
-        }
+        var numeroCadastro = TextoOuNulo(dto.NumeroCadastro);
+        var cpf = TextoOuNulo(dto.Cpf);
 
-        var cpfExiste = await _context.Voluntarios
-            .AnyAsync(v => v.Cpf == dto.Cpf);
+        var cpfExiste = cpf != null && await _context.Voluntarios
+            .AnyAsync(v => v.Cpf == cpf);
 
         if (cpfExiste)
         {
@@ -48,9 +41,9 @@ public class VoluntariosController : ControllerBase
 
         var voluntario = new Voluntarios
         {
-            NumeroCadastro = dto.NumeroCadastro,
+            NumeroCadastro = numeroCadastro,
             Nome = dto.Nome,
-            Cpf = dto.Cpf,
+            Cpf = cpf,
             Celular = dto.Celular,
             Endereco = dto.Endereco,
             ComumCongregacao = dto.ComumCongregacao,
@@ -100,19 +93,9 @@ public class VoluntariosController : ControllerBase
         int id,
         AtualizarVoluntarioDto dto)
     {
-        if (dto.NumeroCadastro <= 0)
-        {
-            return BadRequest("O número de cadastro deve ser informado.");
-        }
-
         if (string.IsNullOrWhiteSpace(dto.Nome))
         {
             return BadRequest("O nome do voluntário é obrigatório.");
-        }
-
-        if (string.IsNullOrWhiteSpace(dto.Cpf))
-        {
-            return BadRequest("O CPF do voluntário é obrigatório.");
         }
 
         var voluntarioExistente = await _context.Voluntarios
@@ -123,8 +106,11 @@ public class VoluntariosController : ControllerBase
             return NotFound("Voluntário não encontrado.");
         }
 
-        var cpfExiste = await _context.Voluntarios
-            .AnyAsync(v => v.Cpf == dto.Cpf && v.Id != id);
+        var numeroCadastro = TextoOuNulo(dto.NumeroCadastro);
+        var cpf = TextoOuNulo(dto.Cpf);
+
+        var cpfExiste = cpf != null && await _context.Voluntarios
+            .AnyAsync(v => v.Cpf == cpf && v.Id != id);
 
         if (cpfExiste)
         {
@@ -132,9 +118,9 @@ public class VoluntariosController : ControllerBase
                 "Já existe outro voluntário cadastrado com este CPF.");
         }
 
-        voluntarioExistente.NumeroCadastro = dto.NumeroCadastro;
+        voluntarioExistente.NumeroCadastro = numeroCadastro;
         voluntarioExistente.Nome = dto.Nome;
-        voluntarioExistente.Cpf = dto.Cpf;
+        voluntarioExistente.Cpf = cpf;
         voluntarioExistente.Celular = dto.Celular;
         voluntarioExistente.Endereco = dto.Endereco;
         voluntarioExistente.ComumCongregacao = dto.ComumCongregacao;
@@ -220,8 +206,8 @@ public class VoluntariosController : ControllerBase
             return BadRequest("Informe um mês entre 1 e 12.");
 
         var aniversariantes = await _context.Voluntarios
-            .Where(v => v.Ativo && v.DataNascimento.Month == mesConsulta)
-            .OrderBy(v => v.DataNascimento.Day)
+            .Where(v => v.Ativo && v.DataNascimento.HasValue && v.DataNascimento.Value.Month == mesConsulta)
+            .OrderBy(v => v.DataNascimento!.Value.Day)
             .ThenBy(v => v.Nome)
             .Select(v => new
             {
@@ -229,7 +215,7 @@ public class VoluntariosController : ControllerBase
                 v.NumeroCadastro,
                 v.Nome,
                 v.DataNascimento,
-                Dia = v.DataNascimento.Day
+                Dia = v.DataNascimento!.Value.Day
             })
             .ToListAsync();
 
@@ -270,4 +256,9 @@ public class VoluntariosController : ControllerBase
             mensagem = "Voluntário excluído com sucesso."
         });
     }
-}
+
+    private static string? TextoOuNulo(string? valor)
+    {
+        return string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+    }
+}

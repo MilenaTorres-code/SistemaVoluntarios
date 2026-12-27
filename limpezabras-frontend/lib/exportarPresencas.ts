@@ -1,6 +1,6 @@
 type PresencaExportada = {
   nome: string;
-  numeroCadastro: number;
+  numeroCadastro: string | null;
 };
 
 function nomeArquivo(dataApi: string, extensao: string) {
@@ -28,7 +28,7 @@ export async function gerarPdfPresencas(
     startY: 38,
     head: [["Nº Cadastro", "Nome", "Data"]],
     body: presencas.map((presenca) => [
-      presenca.numeroCadastro,
+      presenca.numeroCadastro ?? "",
       presenca.nome,
       dataTexto,
     ]),
@@ -52,7 +52,7 @@ export async function gerarExcelPresencas(
   }));
 
   const linhas = presencas.map((presenca) => [
-    { value: presenca.numeroCadastro, type: Number },
+    { value: presenca.numeroCadastro ?? "", type: String },
     { value: presenca.nome, type: String },
     { value: dataTexto, type: String },
   ]);

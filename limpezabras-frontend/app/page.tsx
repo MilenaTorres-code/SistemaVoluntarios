@@ -51,13 +51,13 @@ type Usuario = {
 
 type Voluntario = {
   id: number;
-  numeroCadastro: number;
+  numeroCadastro: string | null;
   nome: string;
-  cpf: string;
+  cpf: string | null;
   celular: string;
   endereco: string;
   comumCongregacao?: string | null;
-  dataNascimento: string;
+  dataNascimento: string | null;
   sexo: string;
   ativo: boolean;
 };
@@ -73,7 +73,7 @@ type Presenca = {
   voluntarioId: number;
   nome: string;
   sexo: string;
-  numeroCadastro: number;
+  numeroCadastro: string | null;
   data: string;
 };
 
@@ -89,6 +89,10 @@ function formatarDataApi(data: Date) {
     2,
     "0"
   )}-${String(data.getDate()).padStart(2, "0")}`;
+}
+
+function textoCadastro(numero: string | null) {
+  return numero ? `Cadastro #${numero}` : "Sem nº de cadastro";
 }
 
 function iniciais(nome: string) {
@@ -410,9 +414,9 @@ export default function Home() {
     setMensagem("");
     setVoluntarioEmEdicao(voluntario.id);
     setFormularioCadastro({
-      numeroCadastro: String(voluntario.numeroCadastro),
+      numeroCadastro: voluntario.numeroCadastro ?? "",
       nome: voluntario.nome,
-      cpf: voluntario.cpf,
+      cpf: voluntario.cpf ?? "",
       celular: voluntario.celular ?? "",
       endereco: voluntario.endereco ?? "",
       comumCongregacao: voluntario.comumCongregacao ?? "",
@@ -547,18 +551,8 @@ export default function Home() {
   async function realizarCadastro(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
 
-    if (!formularioCadastro.numeroCadastro.toString().trim()) {
-      mostrarMensagem("Informe o número do cadastro.");
-      return;
-    }
-
     if (!formularioCadastro.nome.trim()) {
       mostrarMensagem("Informe o nome completo.");
-      return;
-    }
-
-    if (!formularioCadastro.cpf.trim()) {
-      mostrarMensagem("Informe o CPF.");
       return;
     }
 
@@ -568,7 +562,9 @@ export default function Home() {
 
       const dados = {
         ...formularioCadastro,
-        numeroCadastro: Number(formularioCadastro.numeroCadastro),
+        numeroCadastro: formularioCadastro.numeroCadastro.trim() || null,
+        cpf: formularioCadastro.cpf.trim() || null,
+        dataNascimento: formularioCadastro.dataNascimento || null,
       };
 
       if (voluntarioEmEdicao) {
@@ -1297,7 +1293,7 @@ export default function Home() {
                       </p>
 
                       <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-                        Cadastro #{presenca.numeroCadastro}
+                        {textoCadastro(presenca.numeroCadastro)}
                       </p>
                     </div>
                   </div>
@@ -1465,7 +1461,7 @@ export default function Home() {
                           </p>
 
                           <p className="text-[11px] text-slate-400">
-                            Cadastro #{voluntario.numeroCadastro}
+                            {textoCadastro(voluntario.numeroCadastro)}
                           </p>
 
                           {inativo && (
@@ -1525,7 +1521,7 @@ export default function Home() {
                 </h3>
 
                 <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-                  Cadastro #{presencaEmEdicao.numeroCadastro}
+                  {textoCadastro(presencaEmEdicao.numeroCadastro)}
                 </p>
               </div>
 
@@ -1629,7 +1625,7 @@ export default function Home() {
                           </p>
 
                           <p className="text-[11px] text-slate-400">
-                            Cadastro #{voluntario.numeroCadastro}
+                            {textoCadastro(voluntario.numeroCadastro)}
                             {!voluntario.ativo && (
                               <span className="ml-1.5 font-bold text-red-500">
                                 · Inativo
@@ -1720,13 +1716,12 @@ export default function Home() {
                   Número de Cadastro
                 </label>
                 <input
-                  type="number"
+                  type="text"
                   value={formularioCadastro.numeroCadastro}
                   onChange={(e) =>
                     atualizarCampoCadastro("numeroCadastro", e.target.value)
                   }
-                  placeholder="Ex: 101"
-                  required
+                  placeholder="Ex: 71-C"
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
                 />
               </div>
@@ -1759,7 +1754,6 @@ export default function Home() {
                     atualizarCampoCadastro("cpf", e.target.value)
                   }
                   placeholder="000.000.000-00"
-                  required
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
                 />
               </div>

@@ -10,7 +10,7 @@ import { buscarFrequencia } from "@/lib/api";
 
 type FrequenciaVoluntario = {
   id: number;
-  numeroCadastro: number;
+  numeroCadastro: string | null;
   nome: string;
   presencas: number;
   percentual: number;
@@ -277,7 +277,7 @@ export default function Frequencia() {
                             </p>
 
                             <p className="text-[11px] font-medium text-slate-400">
-                              Cadastro #{voluntario.numeroCadastro} ·{" "}
+                              {voluntario.numeroCadastro ? `Cadastro #${voluntario.numeroCadastro}` : "Sem nº"} ·{" "}
                               {voluntario.presencas} de{" "}
                               {resultado.totalDiasAtividade}{" "}
                               {resultado.totalDiasAtividade === 1 ? "dia" : "dias"}
