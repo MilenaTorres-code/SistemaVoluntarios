@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ArrowLeft, Cake, Gift, PartyPopper } from "lucide-react";
+import { ArrowLeft, Cake, Download, Gift, ImageDown, PartyPopper, Share2, X } from "lucide-react";
 
 import { buscarAniversariantes } from "@/lib/api";
+import { gerarImagemAniversariantes } from "@/lib/imagemAniversariantes";
 
 type Aniversariante = {
   id: number;
@@ -28,6 +29,8 @@ export default function Aniversariantes() {
   const [erro, setErro] = useState("");
   const [aniversariantes, setAniversariantes] = useState<Aniversariante[]>([]);
   const [proximoMes, setProximoMes] = useState(false);
+  const [gerandoImagem, setGerandoImagem] = useState(false);
+  const [imagem, setImagem] = useState<{ url: string; arquivo: File } | null>(null);
 
   const hoje = new Date();
   const dataMes = new Date(hoje.getFullYear(), hoje.getMonth() + (proximoMes ? 1 : 0), 1);
@@ -72,6 +75,58 @@ export default function Aniversariantes() {
     } finally {
       setCarregando(false);
     }
+  }
+
+  async function criarImagem() {
+    try {
+      setGerandoImagem(true);
+
+      const blob = await gerarImagemAniversariantes(aniversariantes, nomeMes);
+      const arquivo = new File([blob], `aniversariantes-${nomeMes}.png`, {
+        type: "image/png",
+      });
+
+      setImagem({ url: URL.createObjectURL(blob), arquivo });
+    } catch {
+      setErro("Não foi possível gerar a imagem.");
+    } finally {
+      setGerandoImagem(false);
+    }
+  }
+
+  function fecharImagem() {
+    if (imagem) {
+      URL.revokeObjectURL(imagem.url);
+    }
+
+    setImagem(null);
+  }
+
+  async function compartilharImagem() {
+    if (!imagem) {
+      return;
+    }
+
+    if (navigator.canShare?.({ files: [imagem.arquivo] })) {
+      try {
+        await navigator.share({ files: [imagem.arquivo] });
+      } catch {}
+
+      return;
+    }
+
+    baixarImagem();
+  }
+
+  function baixarImagem() {
+    if (!imagem) {
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = imagem.url;
+    link.download = imagem.arquivo.name;
+    link.click();
   }
 
   if (!liberado) {
@@ -122,6 +177,19 @@ export default function Aniversariantes() {
             </button>
           ))}
         </div>
+
+        {!carregando && !erro && aniversariantes.length > 0 && (
+          <button
+            type="button"
+            onClick={criarImagem}
+            disabled={gerandoImagem}
+            className="mb-5 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-60"
+            style={{ background: "linear-gradient(90deg, #16a34a, #22c55e)" }}
+          >
+            <ImageDown size={18} />
+            {gerandoImagem ? "Gerando imagem..." : "Gerar imagem para o WhatsApp"}
+          </button>
+        )}
 
         <section
           className="mb-5 overflow-hidden rounded-3xl shadow-sm"
@@ -188,7 +256,8 @@ export default function Aniversariantes() {
           ) : (
             <div className="space-y-2">
               {aniversariantes.map((aniversariante) => {
-                const aniversarioHoje = aniversariante.dia === hoje.getDate();
+                const aniversarioHoje =
+                  !proximoMes && aniversariante.dia === hoje.getDate();
 
                 return (
                   <div
@@ -244,6 +313,54 @@ export default function Aniversariantes() {
           )}
         </section>
       </div>
+
+      {imagem && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-5">
+          <div className="max-h-[94vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-4 shadow-2xl sm:rounded-3xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-lg font-extrabold" style={{ color: azulEscuro }}>
+                Imagem pronta
+              </h3>
+
+              <button
+                type="button"
+                onClick={fecharImagem}
+                aria-label="Fechar"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <img
+              src={imagem.url}
+              alt={`Aniversariantes de ${nomeMes}`}
+              className="w-full rounded-2xl"
+            />
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={compartilharImagem}
+                className="flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-extrabold text-white"
+                style={{ background: "linear-gradient(90deg, #16a34a, #22c55e)" }}
+              >
+                <Share2 size={18} />
+                Compartilhar
+              </button>
+
+              <button
+                type="button"
+                onClick={baixarImagem}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-slate-100 py-3 text-sm font-extrabold text-slate-600"
+              >
+                <Download size={18} />
+                Baixar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
