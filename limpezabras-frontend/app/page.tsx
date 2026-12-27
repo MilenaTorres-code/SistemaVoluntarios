@@ -19,7 +19,6 @@ import {
   Plus,
   Search,
   Trash2,
-  Upload,
   UserCheck,
   UserRound,
   Users,
@@ -43,7 +42,6 @@ import {
   removerPresenca,
 } from "@/lib/api";
 import { gerarExcelPresencas, gerarPdfPresencas } from "@/lib/exportarPresencas";
-import { lerPlanilhaVoluntarios } from "@/lib/importarVoluntarios";
 import { gerarExcelVoluntarios, gerarPdfVoluntarios } from "@/lib/exportarVoluntarios";
 
 type Usuario = {
@@ -153,12 +151,6 @@ export default function Home() {
   const [carregandoCadastro, setCarregandoCadastro] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [gerandoArquivo, setGerandoArquivo] = useState(false);
-  const [progressoImportacao, setProgressoImportacao] = useState("");
-  const [resultadoImportacao, setResultadoImportacao] = useState<{
-    total: number;
-    cadastrados: number;
-    erros: string[];
-  } | null>(null);
 
   const [formularioLogin, setFormularioLogin] = useState({
     email: "",
@@ -361,58 +353,6 @@ export default function Home() {
     } finally {
       setGerandoArquivo(false);
     }
-  }
-
-  async function importarPlanilha(evento: React.ChangeEvent<HTMLInputElement>) {
-    const arquivo = evento.target.files?.[0];
-    evento.target.value = "";
-
-    if (!arquivo) {
-      return;
-    }
-
-    setResultadoImportacao(null);
-
-    let lista;
-
-    try {
-      lista = await lerPlanilhaVoluntarios(arquivo);
-    } catch (error) {
-      mostrarMensagem(
-        error instanceof Error ? error.message : "Não foi possível ler a planilha.",
-        5000
-      );
-      return;
-    }
-
-    if (lista.length === 0) {
-      mostrarMensagem("Nenhum voluntário encontrado na planilha.");
-      return;
-    }
-
-    if (!window.confirm(`Encontrei ${lista.length} voluntários na planilha. Cadastrar todos?`)) {
-      return;
-    }
-
-    const erros: string[] = [];
-    let cadastrados = 0;
-
-    for (let i = 0; i < lista.length; i++) {
-      setProgressoImportacao(`Importando ${i + 1} de ${lista.length}...`);
-
-      try {
-        await cadastrarVoluntario(lista[i]);
-        cadastrados++;
-      } catch (error) {
-        erros.push(
-          `${lista[i].nome}: ${error instanceof Error ? error.message : "erro ao cadastrar"}`
-        );
-      }
-    }
-
-    setProgressoImportacao("");
-    setResultadoImportacao({ total: lista.length, cadastrados, erros });
-    await carregarVoluntarios();
   }
 
   async function exportarVoluntarios(formato: "pdf" | "excel") {
@@ -1370,7 +1310,7 @@ export default function Home() {
                     </div>
 
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-[#174b45]">
+                      <p className="break-words text-sm font-extrabold leading-snug text-[#174b45]">
                         {presenca.nome}
                       </p>
 
@@ -1538,7 +1478,7 @@ export default function Home() {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold">
+                          <p className="break-words text-sm font-bold leading-snug">
                             {voluntario.nome}
                           </p>
 
@@ -1677,22 +1617,6 @@ export default function Home() {
               />
             </div>
 
-            <label
-              className={`mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-700 transition hover:bg-emerald-100 ${
-                progressoImportacao ? "pointer-events-none opacity-60" : ""
-              }`}
-            >
-              <Upload size={18} />
-              {progressoImportacao || "Importar planilha (Excel)"}
-              <input
-                type="file"
-                accept=".xlsx"
-                onChange={importarPlanilha}
-                disabled={!!progressoImportacao}
-                className="hidden"
-              />
-            </label>
-
             <div className="mb-4 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -1715,22 +1639,6 @@ export default function Home() {
               </button>
             </div>
 
-            {resultadoImportacao && (
-              <div className="mb-4 rounded-2xl bg-slate-50 p-3 text-sm">
-                <p className="font-extrabold text-[#174b45]">
-                  {resultadoImportacao.cadastrados} de {resultadoImportacao.total} voluntários cadastrados.
-                </p>
-
-                {resultadoImportacao.erros.length > 0 && (
-                  <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-xs text-red-500">
-                    {resultadoImportacao.erros.map((erro) => (
-                      <li key={erro}>{erro}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-
             <div className="space-y-2">
               {voluntariosGerenciados.length === 0 ? (
                 <p className="py-8 text-center font-bold text-slate-600">
@@ -1744,7 +1652,7 @@ export default function Home() {
                   return (
                     <div
                       key={voluntario.id}
-                      className={`flex items-center justify-between rounded-2xl border p-3 ${
+                      className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center sm:justify-between ${
                         voluntario.ativo
                           ? "border-slate-200 bg-white"
                           : "border-slate-200 bg-slate-50"
@@ -1756,7 +1664,7 @@ export default function Home() {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold">
+                          <p className="break-words text-sm font-bold leading-snug">
                             {voluntario.nome}
                           </p>
 
@@ -1771,7 +1679,7 @@ export default function Home() {
                         </div>
                       </div>
 
-                      <div className="ml-3 flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 items-center justify-end gap-2 sm:ml-3">
                         <button
                           type="button"
                           disabled={processando}
