@@ -11,6 +11,8 @@ import {
   TrendingUp,
   UserCog,
   ChevronRight,
+  FileSpreadsheet,
+  FileText,
   LogIn,
   LogOut,
   Pencil,
@@ -38,6 +40,7 @@ import {
   registrarPresenca,
   removerPresenca,
 } from "@/lib/api";
+import { gerarExcelPresencas, gerarPdfPresencas } from "@/lib/exportarPresencas";
 
 type Usuario = {
   id: number;
@@ -137,6 +140,7 @@ export default function Home() {
   const [carregandoLogin, setCarregandoLogin] = useState(false);
   const [carregandoCadastro, setCarregandoCadastro] = useState(false);
   const [mensagem, setMensagem] = useState("");
+  const [gerandoArquivo, setGerandoArquivo] = useState(false);
 
   const [formularioLogin, setFormularioLogin] = useState({
     email: "",
@@ -315,6 +319,29 @@ export default function Home() {
     setTimeout(() => {
       setMensagem("");
     }, tempo);
+  }
+
+  async function exportarPresencas(formato: "pdf" | "excel") {
+    if (presencas.length === 0) {
+      mostrarMensagem("Não há presenças registradas neste dia.");
+      return;
+    }
+
+    const dataTexto = dataSelecionada.toLocaleDateString("pt-BR");
+
+    try {
+      setGerandoArquivo(true);
+
+      if (formato === "pdf") {
+        await gerarPdfPresencas(presencas, dataTexto, dataApi);
+      } else {
+        await gerarExcelPresencas(presencas, dataTexto, dataApi);
+      }
+    } catch {
+      mostrarMensagem("Não foi possível gerar o arquivo.", 4000);
+    } finally {
+      setGerandoArquivo(false);
+    }
   }
 
   function mudarMes(direcao: number) {
@@ -1160,6 +1187,28 @@ export default function Home() {
             <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-600">
               {resumo.total}
             </span>
+          </div>
+
+          <div className="mb-3 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => exportarPresencas("pdf")}
+              disabled={gerandoArquivo || presencas.length === 0}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-red-100 bg-white px-4 py-3 text-sm font-extrabold text-red-500 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-50"
+            >
+              <FileText size={18} />
+              Gerar PDF
+            </button>
+
+            <button
+              type="button"
+              onClick={() => exportarPresencas("excel")}
+              disabled={gerandoArquivo || presencas.length === 0}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm font-extrabold text-emerald-600 shadow-sm transition hover:bg-emerald-50 active:scale-[0.98] disabled:opacity-50"
+            >
+              <FileSpreadsheet size={18} />
+              Gerar Excel
+            </button>
           </div>
 
           <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
