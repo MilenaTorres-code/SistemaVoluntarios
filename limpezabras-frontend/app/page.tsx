@@ -1250,48 +1250,45 @@ export default function Home() {
       </div>
 
       {/* BARRA DE NAVEGAÇÃO FIXA NO RODAPÉ */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-100 bg-white/95 px-6 py-3 shadow-[0_-5px_20px_rgba(0,0,0,0.04)] backdrop-blur">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-100 bg-white/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-5px_20px_rgba(0,0,0,0.04)] backdrop-blur sm:px-6 sm:py-3">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 gap-1 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2">
           <button
             type="button"
             onClick={abrirCadastro}
-            className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95 shadow-sm"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-slate-600 transition active:scale-95 active:bg-slate-100 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-slate-100 sm:px-5 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:bg-slate-200"
           >
-            <UserRound size={18} />
-            <span>Cadastro</span>
+            <UserRound size={20} />
+            <span className="max-w-full truncate">Cadastro</span>
           </button>
-
           <button
             type="button"
             onClick={abrirVoluntarios}
-            className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95 shadow-sm"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-slate-600 transition active:scale-95 active:bg-slate-100 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-slate-100 sm:px-5 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:bg-slate-200"
           >
-            <Users size={18} />
-            <span>Voluntários</span>
+            <Users size={20} />
+            <span className="max-w-full truncate">Voluntários</span>
           </button>
-
           <Link
             href="/aniversariantes"
-            className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95 shadow-sm"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-slate-600 transition active:scale-95 active:bg-slate-100 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-slate-100 sm:px-5 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:bg-slate-200"
           >
-            <Cake size={18} />
-            <span>Aniversariantes</span>
+            <Cake size={20} />
+            <span className="max-w-full truncate sm:hidden">Aniversários</span>
+            <span className="hidden sm:inline">Aniversariantes</span>
           </Link>
-
           <Link
             href="/frequencia"
-            className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95 shadow-sm"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-slate-600 transition active:scale-95 active:bg-slate-100 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-slate-100 sm:px-5 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:bg-slate-200"
           >
-            <TrendingUp size={18} />
-            <span>Frequência</span>
+            <TrendingUp size={20} />
+            <span className="max-w-full truncate">Frequência</span>
           </Link>
-
           <Link
             href="/usuarios"
-            className="flex items-center gap-2 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-200 active:scale-95 shadow-sm"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-bold text-slate-600 transition active:scale-95 active:bg-slate-100 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-slate-100 sm:px-5 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:bg-slate-200"
           >
-            <UserCog size={18} />
-            <span>Usuários</span>
+            <UserCog size={20} />
+            <span className="max-w-full truncate">Usuários</span>
           </Link>
         </div>
       </nav>
@@ -1660,6 +1657,7 @@ export default function Home() {
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={formularioCadastro.cpf}
                   onChange={(e) =>
                     atualizarCampoCadastro("cpf", e.target.value)
@@ -1676,6 +1674,7 @@ export default function Home() {
                 </label>
                 <input
                   type="text"
+                  inputMode="tel"
                   value={formularioCadastro.celular}
                   onChange={(e) =>
                     atualizarCampoCadastro("celular", e.target.value)
