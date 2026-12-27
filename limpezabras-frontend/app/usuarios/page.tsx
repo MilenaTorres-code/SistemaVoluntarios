@@ -240,7 +240,7 @@ export default function Usuarios() {
                   className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 p-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#174b45]">
+                    <p className="break-words text-sm font-bold leading-snug text-[#174b45]">
                       {usuario.nome}
                       {usuario.id === idLogado && (
                         <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600">

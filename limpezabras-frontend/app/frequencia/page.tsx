@@ -299,7 +299,7 @@ export default function Frequencia() {
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#174b45]">
+                            <p className="break-words text-sm font-bold leading-snug text-[#174b45]">
                               {voluntario.nome}
                             </p>
 

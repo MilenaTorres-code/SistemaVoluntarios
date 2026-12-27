@@ -27,11 +27,13 @@ export default function Aniversariantes() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [aniversariantes, setAniversariantes] = useState<Aniversariante[]>([]);
+  const [proximoMes, setProximoMes] = useState(false);
 
   const hoje = new Date();
-  const mesAtual = hoje.getMonth() + 1;
+  const dataMes = new Date(hoje.getFullYear(), hoje.getMonth() + (proximoMes ? 1 : 0), 1);
+  const mesAtual = dataMes.getMonth() + 1;
 
-  const nomeMes = hoje.toLocaleDateString("pt-BR", {
+  const nomeMes = dataMes.toLocaleDateString("pt-BR", {
     month: "long",
   });
 
@@ -50,8 +52,13 @@ export default function Aniversariantes() {
     }
 
     setLiberado(true);
-    carregar();
   }, []);
+
+  useEffect(() => {
+    if (liberado) {
+      carregar();
+    }
+  }, [liberado, proximoMes]);
 
   async function carregar() {
     try {
@@ -95,6 +102,27 @@ export default function Aniversariantes() {
       </header>
 
       <div className="mx-auto max-w-3xl px-5 py-8">
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 shadow-sm" style={{ border: "1px solid #e0e7ff" }}>
+          {[
+            { rotulo: "Este mês", valor: false },
+            { rotulo: "Próximo mês", valor: true },
+          ].map((opcao) => (
+            <button
+              key={opcao.rotulo}
+              type="button"
+              onClick={() => setProximoMes(opcao.valor)}
+              className="rounded-xl py-2.5 text-sm font-extrabold transition"
+              style={
+                proximoMes === opcao.valor
+                  ? { background: azul, color: "#fff" }
+                  : { color: azulEscuro }
+              }
+            >
+              {opcao.rotulo}
+            </button>
+          ))}
+        </div>
+
         <section
           className="mb-5 overflow-hidden rounded-3xl shadow-sm"
           style={{ background: azulClaro, border: "1px solid #e0e7ff" }}
@@ -128,8 +156,8 @@ export default function Aniversariantes() {
               >
                 <PartyPopper size={16} />
                 {aniversariantes.length === 1
-                  ? "1 voluntário faz aniversário este mês"
-                  : `${aniversariantes.length} voluntários fazem aniversário este mês`}
+                  ? `1 voluntário faz aniversário ${proximoMes ? "no próximo mês" : "este mês"}`
+                  : `${aniversariantes.length} voluntários fazem aniversário ${proximoMes ? "no próximo mês" : "este mês"}`}
               </p>
             </div>
           </div>
@@ -186,7 +214,7 @@ export default function Aniversariantes() {
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#174b45]">
+                      <p className="break-words text-sm font-bold leading-snug text-[#174b45]">
                         {aniversariante.nome}
                       </p>
 
