@@ -467,3 +467,7 @@ export async function excluirUsuario(id: number) {
     );
   }
 }
+
+export function acordarServidor() {
+  fetch(`${API_URL}/Voluntarios`, { cache: "no-store" }).catch(() => {});
+}

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import {
+  acordarServidor,
   ativarVoluntario,
   atualizarPresenca,
   atualizarVoluntario,
@@ -148,6 +149,7 @@ export default function Home() {
   );
   const [carregando, setCarregando] = useState(false);
   const [carregandoLogin, setCarregandoLogin] = useState(false);
+  const [servidorIniciando, setServidorIniciando] = useState(false);
   const [carregandoCadastro, setCarregandoCadastro] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [gerandoArquivo, setGerandoArquivo] = useState(false);
@@ -245,6 +247,7 @@ export default function Home() {
       setUsuario(null);
     }
 
+    acordarServidor();
     setVerificandoSessao(false);
   }, []);
 
@@ -545,6 +548,8 @@ export default function Home() {
       return;
     }
 
+    const aviso = setTimeout(() => setServidorIniciando(true), 4000);
+
     try {
       setCarregandoLogin(true);
       setMensagem("");
@@ -566,6 +571,8 @@ export default function Home() {
         4000
       );
     } finally {
+      clearTimeout(aviso);
+      setServidorIniciando(false);
       setCarregandoLogin(false);
     }
   }
@@ -953,6 +960,12 @@ export default function Home() {
                 <LogIn size={18} />
                 {carregandoLogin ? "Entrando..." : "Entrar"}
               </button>
+
+              {servidorIniciando && (
+                <p className="rounded-2xl bg-amber-50 px-4 py-3 text-center text-xs font-semibold text-amber-700">
+                  O servidor está iniciando, isso pode levar até 1 minuto. Aguarde...
+                </p>
+              )}
             </form>
           )}
         </div>

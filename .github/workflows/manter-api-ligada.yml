@@ -1,0 +1,13 @@
+name: Manter API ligada
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  chamar-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar a API
+        run: curl -s -o /dev/null -w "%{http_code}\n" --max-time 120 --retry 2 https://limpezabras-api.onrender.com/swagger/index.html || true
