@@ -28,6 +28,7 @@ import {
 import {
   ativarVoluntario,
   atualizarPresenca,
+  atualizarVoluntario,
   buscarPresencas,
   buscarResumo,
   buscarVoluntarios,
@@ -137,6 +138,9 @@ export default function Home() {
 
   const [modalAberto, setModalAberto] = useState(false);
   const [cadastroAberto, setCadastroAberto] = useState(false);
+  const [voluntarioEmEdicao, setVoluntarioEmEdicao] = useState<number | null>(
+    null
+  );
   const [carregando, setCarregando] = useState(false);
   const [carregandoLogin, setCarregandoLogin] = useState(false);
   const [carregandoCadastro, setCarregandoCadastro] = useState(false);
@@ -386,6 +390,7 @@ export default function Home() {
 
   function abrirCadastro() {
     setMensagem("");
+    setVoluntarioEmEdicao(null);
     setFormularioCadastro({
       numeroCadastro: "",
       nome: "",
@@ -395,6 +400,24 @@ export default function Home() {
       comumCongregacao: "",
       dataNascimento: "",
       sexo: "MASCULINO",
+    });
+    setCadastroAberto(true);
+  }
+
+  function abrirEdicaoVoluntario(voluntario: Voluntario) {
+    const nascimento = voluntario.dataNascimento?.slice(0, 10) ?? "";
+
+    setMensagem("");
+    setVoluntarioEmEdicao(voluntario.id);
+    setFormularioCadastro({
+      numeroCadastro: String(voluntario.numeroCadastro),
+      nome: voluntario.nome,
+      cpf: voluntario.cpf,
+      celular: voluntario.celular ?? "",
+      endereco: voluntario.endereco ?? "",
+      comumCongregacao: voluntario.comumCongregacao ?? "",
+      dataNascimento: nascimento.startsWith("0001") ? "" : nascimento,
+      sexo: voluntario.sexo || "MASCULINO",
     });
     setCadastroAberto(true);
   }
@@ -543,14 +566,24 @@ export default function Home() {
       setCarregandoCadastro(true);
       setMensagem("");
 
-      await cadastrarVoluntario({
+      const dados = {
         ...formularioCadastro,
         numeroCadastro: Number(formularioCadastro.numeroCadastro),
-      });
+      };
+
+      if (voluntarioEmEdicao) {
+        await atualizarVoluntario(voluntarioEmEdicao, dados);
+      } else {
+        await cadastrarVoluntario(dados);
+      }
 
       await carregarVoluntarios();
       setCadastroAberto(false);
-      mostrarMensagem("Voluntário cadastrado com sucesso!");
+      mostrarMensagem(
+        voluntarioEmEdicao
+          ? "Cadastro atualizado com sucesso!"
+          : "Voluntário cadastrado com sucesso!"
+      );
     } catch (error) {
       mostrarMensagem(
         error instanceof Error ? error.message : "Erro ao cadastrar voluntário.",
@@ -1610,6 +1643,17 @@ export default function Home() {
                         <button
                           type="button"
                           disabled={processando}
+                          onClick={() => abrirEdicaoVoluntario(voluntario)}
+                          title="Editar cadastro"
+                          aria-label={`Editar cadastro de ${voluntario.nome}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-50"
+                        >
+                          <Pencil size={15} />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={processando}
                           onClick={() => alternarAtivo(voluntario)}
                           className={`rounded-xl px-3 py-2 text-[11px] font-extrabold transition disabled:opacity-50 ${
                             voluntario.ativo
@@ -1653,11 +1697,11 @@ export default function Home() {
             <div className="mb-6 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">
-                  Novo Registro
+                  {voluntarioEmEdicao ? "Editar registro" : "Novo Registro"}
                 </p>
 
                 <h3 className="mt-1 text-xl font-extrabold text-[#174b45]">
-                  Cadastrar Voluntário
+                  {voluntarioEmEdicao ? "Editar Voluntário" : "Cadastrar Voluntário"}
                 </h3>
               </div>
 
@@ -1753,6 +1797,20 @@ export default function Home() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                  Data de Nascimento
+                </label>
+                <input
+                  type="date"
+                  value={formularioCadastro.dataNascimento}
+                  onChange={(e) =>
+                    atualizarCampoCadastro("dataNascimento", e.target.value)
+                  }
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-bold text-slate-700">
                   Comum Congregação
                 </label>
                 <input
@@ -1762,20 +1820,6 @@ export default function Home() {
                     atualizarCampoCadastro("comumCongregacao", e.target.value)
                   }
                   placeholder="Ex: Brás"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-bold text-slate-700">
-                  Data de Nascimento
-                </label>
-                <input
-                  type="date"
-                  value={formularioCadastro.dataNascimento}
-                  onChange={(e) =>
-                    atualizarCampoCadastro("dataNascimento", e.target.value)
-                  }
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
                 />
               </div>
@@ -1801,7 +1845,11 @@ export default function Home() {
                 disabled={carregandoCadastro}
                 className="w-full rounded-2xl bg-emerald-500 px-4 py-3.5 text-sm font-extrabold text-white transition hover:bg-emerald-600 disabled:opacity-50"
               >
-                {carregandoCadastro ? "Cadastrando..." : "Cadastrar Voluntário"}
+                {carregandoCadastro
+                  ? "Salvando..."
+                  : voluntarioEmEdicao
+                    ? "Salvar alterações"
+                    : "Cadastrar Voluntário"}
               </button>
             </form>
           </div>
