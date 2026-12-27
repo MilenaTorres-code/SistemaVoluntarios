@@ -44,6 +44,7 @@ import {
 } from "@/lib/api";
 import { gerarExcelPresencas, gerarPdfPresencas } from "@/lib/exportarPresencas";
 import { lerPlanilhaVoluntarios } from "@/lib/importarVoluntarios";
+import { gerarExcelVoluntarios, gerarPdfVoluntarios } from "@/lib/exportarVoluntarios";
 
 type Usuario = {
   id: number;
@@ -412,6 +413,27 @@ export default function Home() {
     setProgressoImportacao("");
     setResultadoImportacao({ total: lista.length, cadastrados, erros });
     await carregarVoluntarios();
+  }
+
+  async function exportarVoluntarios(formato: "pdf" | "excel") {
+    if (voluntarios.length === 0) {
+      mostrarMensagem("Não há voluntários cadastrados.");
+      return;
+    }
+
+    try {
+      setGerandoArquivo(true);
+
+      if (formato === "pdf") {
+        await gerarPdfVoluntarios(voluntarios);
+      } else {
+        await gerarExcelVoluntarios(voluntarios);
+      }
+    } catch {
+      mostrarMensagem("Não foi possível gerar o arquivo.", 4000);
+    } finally {
+      setGerandoArquivo(false);
+    }
   }
 
   function mudarMes(direcao: number) {
@@ -1623,7 +1645,7 @@ export default function Home() {
 
       {voluntariosAberto && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-5">
-          <div className="w-full max-w-lg rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">
@@ -1671,6 +1693,28 @@ export default function Home() {
               />
             </label>
 
+            <div className="mb-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => exportarVoluntarios("pdf")}
+                disabled={gerandoArquivo || voluntarios.length === 0}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-red-100 bg-white px-4 py-3 text-sm font-extrabold text-red-500 transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-50"
+              >
+                <FileText size={18} />
+                Gerar PDF
+              </button>
+
+              <button
+                type="button"
+                onClick={() => exportarVoluntarios("excel")}
+                disabled={gerandoArquivo || voluntarios.length === 0}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-100 bg-white px-4 py-3 text-sm font-extrabold text-emerald-600 transition hover:bg-emerald-50 active:scale-[0.98] disabled:opacity-50"
+              >
+                <FileSpreadsheet size={18} />
+                Gerar Excel
+              </button>
+            </div>
+
             {resultadoImportacao && (
               <div className="mb-4 rounded-2xl bg-slate-50 p-3 text-sm">
                 <p className="font-extrabold text-[#174b45]">
@@ -1687,7 +1731,7 @@ export default function Home() {
               </div>
             )}
 
-            <div className="max-h-[55vh] space-y-2 overflow-y-auto">
+            <div className="space-y-2">
               {voluntariosGerenciados.length === 0 ? (
                 <p className="py-8 text-center font-bold text-slate-600">
                   Nenhum voluntário encontrado

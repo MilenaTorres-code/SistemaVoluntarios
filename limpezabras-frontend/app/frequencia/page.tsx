@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ArrowLeft, CalendarDays, TrendingUp, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, TrendingUp, Users } from "lucide-react";
 
 import { buscarFrequencia } from "@/lib/api";
+import { gerarPdfFrequencia } from "@/lib/exportarFrequencia";
 
 type FrequenciaVoluntario = {
   id: number;
@@ -49,6 +50,7 @@ export default function Frequencia() {
   const [erro, setErro] = useState("");
   const [mesSelecionado, setMesSelecionado] = useState(mesAtualTexto);
   const [resultado, setResultado] = useState<ResultadoFrequencia | null>(null);
+  const [gerandoPdf, setGerandoPdf] = useState(false);
 
   useEffect(() => {
     let usuarioSalvo = null;
@@ -88,6 +90,21 @@ export default function Frequencia() {
       setErro("Não foi possível carregar a frequência.");
     } finally {
       setCarregando(false);
+    }
+  }
+
+  async function exportarPdf() {
+    if (!resultado) {
+      return;
+    }
+
+    try {
+      setGerandoPdf(true);
+      await gerarPdfFrequencia(resultado, nomeMes);
+    } catch {
+      setErro("Não foi possível gerar o PDF.");
+    } finally {
+      setGerandoPdf(false);
     }
   }
 
@@ -164,6 +181,16 @@ export default function Frequencia() {
           </p>
         ) : resultado ? (
           <>
+            <button
+              type="button"
+              onClick={exportarPdf}
+              disabled={gerandoPdf}
+              className="mb-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-red-100 bg-white px-4 py-3 text-sm font-extrabold text-red-500 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-50"
+            >
+              <FileText size={18} />
+              {gerandoPdf ? "Gerando PDF..." : "Gerar PDF"}
+            </button>
+
             <section className="mb-5 grid grid-cols-2 gap-3">
               <div className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
