@@ -97,6 +97,7 @@ export async function cadastrarVoluntario(dados: {
   cpf: string;
   celular: string;
   endereco: string;
+  comumCongregacao?: string;
   dataNascimento: string;
   sexo: string;
 }) {
@@ -134,6 +135,7 @@ export async function atualizarVoluntario(
     cpf: string;
     celular: string;
     endereco: string;
+    comumCongregacao?: string;
     dataNascimento: string;
     sexo: string;
   }

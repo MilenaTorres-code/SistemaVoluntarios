@@ -53,6 +53,7 @@ public class VoluntariosController : ControllerBase
             Cpf = dto.Cpf,
             Celular = dto.Celular,
             Endereco = dto.Endereco,
+            ComumCongregacao = dto.ComumCongregacao,
             DataNascimento = dto.DataNascimento,
             Sexo = dto.Sexo,
             Ativo = true,
@@ -136,6 +137,7 @@ public class VoluntariosController : ControllerBase
         voluntarioExistente.Cpf = dto.Cpf;
         voluntarioExistente.Celular = dto.Celular;
         voluntarioExistente.Endereco = dto.Endereco;
+        voluntarioExistente.ComumCongregacao = dto.ComumCongregacao;
         voluntarioExistente.DataNascimento = dto.DataNascimento;
         voluntarioExistente.Sexo = dto.Sexo;
         voluntarioExistente.AtualizadoEm = DateTime.Now;

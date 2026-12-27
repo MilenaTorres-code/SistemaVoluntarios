@@ -18,6 +18,8 @@ public class Voluntarios
 
     public string Endereco { get; set; } = string.Empty;
 
+    public string? ComumCongregacao { get; set; }
+
     public DateTime DataNascimento { get; set; }
 
     public string Sexo { get; set; } = string.Empty;

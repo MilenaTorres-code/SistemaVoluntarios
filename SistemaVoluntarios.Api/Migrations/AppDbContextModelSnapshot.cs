@@ -98,6 +98,10 @@ namespace SistemaVoluntarios.Api.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("celular");
 
+                    b.Property<string>("ComumCongregacao")
+                        .HasColumnType("longtext")
+                        .HasColumnName("comum_congregacao");
+
                     b.Property<string>("Cpf")
                         .IsRequired()
                         .HasColumnType("varchar(255)")

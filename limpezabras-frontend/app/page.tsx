@@ -55,6 +55,7 @@ type Voluntario = {
   cpf: string;
   celular: string;
   endereco: string;
+  comumCongregacao?: string | null;
   dataNascimento: string;
   sexo: string;
   ativo: boolean;
@@ -163,6 +164,7 @@ export default function Home() {
     cpf: "",
     celular: "",
     endereco: "",
+    comumCongregacao: "",
     dataNascimento: "",
     sexo: "MASCULINO",
   });
@@ -390,6 +392,7 @@ export default function Home() {
       cpf: "",
       celular: "",
       endereco: "",
+      comumCongregacao: "",
       dataNascimento: "",
       sexo: "MASCULINO",
     });
@@ -1744,6 +1747,21 @@ export default function Home() {
                     atualizarCampoCadastro("endereco", e.target.value)
                   }
                   placeholder="Rua, número, bairro"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-bold text-slate-700">
+                  Comum Congregação
+                </label>
+                <input
+                  type="text"
+                  value={formularioCadastro.comumCongregacao}
+                  onChange={(e) =>
+                    atualizarCampoCadastro("comumCongregacao", e.target.value)
+                  }
+                  placeholder="Ex: Brás"
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-2 focus:ring-emerald-50"
                 />
               </div>

@@ -44,6 +44,10 @@ public class AppDbContext : DbContext
             .HasColumnName("endereco");
 
         modelBuilder.Entity<Voluntarios>()
+            .Property(v => v.ComumCongregacao)
+            .HasColumnName("comum_congregacao");
+
+        modelBuilder.Entity<Voluntarios>()
             .Property(v => v.DataNascimento)
             .HasColumnName("data_nascimento");
 
